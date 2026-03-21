@@ -4,3 +4,7 @@ This applications used Geocoding and Open-Meteo APIs to provide weather forecast
 
 ### Launching Instructions
 The code can be launched through the Live Sever extension (by Ritwick Dey) via VS Code.
+
+### API Resources
+- Open-Meteo Geocoding: https://open-meteo.com/en/docs/geocoding-api
+- Open-Meteo: https://open-meteo.com
