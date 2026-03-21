@@ -22,6 +22,9 @@
                     <div class="spinner"></div>
                     <p>Loading...</p>
                 </div>
+                <div class="screen-footer">
+                    <button class="info-link" onclick="showInfo()">About & Resources</button>
+                </div>
             </div>
             <!--Main screen-->
             <div class="main-screen" id="mainScreen">
@@ -83,6 +86,53 @@
                     <div class="forecast">
                         <div class="forecast-label">5-Days Forecast</div>
                         <div id="forecastRows"></div>
+                    </div>
+                    <div class="screen-footer">
+                        <button class="info-link" onclick="showInfo()">About & Resources</button>
+                    </div>
+                </div>
+            </div>
+            <div class="info-screen" id="infoScreen">
+                <div class="info-header">
+                    <button class="back-button" onclick="hideInfo()" aria-label="Go back">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        Back
+                    </button>
+                    <div class="info-title">About</div>
+                    <div class="info-title-spacer"></div>
+                </div>
+ 
+                <div class="info-content">
+                    <div class="info-card">
+                        <div class="info-card-title">Data Sources</div>
+                        <div class="info-item">
+                            <div class="info-item-name">Open-Meteo</div>
+                            <div class="info-item-desc">Free, open-source weather API providing current conditions, hourly and daily forecasts.</div>
+                            <a class="info-item-link" href="https://open-meteo.com" target="_blank" rel="noopener">open-meteo.com ↗</a>
+                        </div>
+                        <div class="info-divider"></div>
+                        <div class="info-item">
+                            <div class="info-item-name">Open-Meteo Geocoding</div>
+                            <div class="info-item-desc">Location search and coordinates lookup for cities and places worldwide.</div>
+                            <a class="info-item-link" href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Geocoding API ↗</a>
+                        </div>
+                    </div>
+ 
+                    <div class="info-card">
+                        <div class="info-card-title">Details</div>
+                        <div class = "info-item">
+                            <div class="info-item-name">Author: Stella Vo</div>
+                        </div>
+                        <div class="info-divider"></div>
+                        <div class="info-item">
+                            <div class="info-item-name">Product Manager Accelerator</div>
+                            <div class="info-item-desc">
+                                <p>The Product Manager Accelerator Program is designed to support PM professionals through every stage of their careers. From students looking for entry-level jobs to Directors looking to take on a leadership role, our program has helped over hundreds of students fulfill their career aspirations.</p>
+                                <p>Our Product Manager Accelerator community are ambitious and committed. Through our program they have learnt, honed and developed new PM and leadership skills, giving them a strong foundation for their future endeavors.</p>
+                            </div>    
+                        </div>
                     </div>
                 </div>
             </div>

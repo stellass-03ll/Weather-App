@@ -270,6 +270,27 @@ async function selectLocation(location, input, sugDiv, errDiv, loadDiv) {
       loadDiv.classList.remove('show');
     }
 }
+
+let previousScreen = 'search';
+ 
+function showInfo() {
+    previousScreen = document.getElementById('mainScreen').classList.contains('show') ? 'main' : 'search';
+    document.getElementById('searchScreen').style.display = 'none';
+    document.getElementById('mainScreen').classList.remove('show');
+    document.getElementById('mainScreen').style.display = 'none';
+    const infoScreen = document.getElementById('infoScreen');
+    infoScreen.classList.add('show');
+    }
+ 
+function hideInfo() {
+    document.getElementById('infoScreen').classList.remove('show');
+    if (previousScreen === 'main') {
+        document.getElementById('mainScreen').style.display = 'block';
+        document.getElementById('mainScreen').classList.add('show');
+    } else {
+        document.getElementById('searchScreen').style.display = 'flex';
+    }
+}
    
 setupSearch('locationInput1', 'searchButton1', 'suggestions1', 'error1', 'loading1');
 setupSearch('locationInput2', 'searchButton2', 'suggestions2', 'error2', 'loading2');
