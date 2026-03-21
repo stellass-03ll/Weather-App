@@ -28,12 +28,12 @@ function getWeatherInfo(code, isDay=1) {
     return map[code] || { label: 'Unknown', icon: '🌡️' };
 }
    
-const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday', 'Sunday'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
    
-function formatDate(dateStr) {
-    const d = new Date(dateStr);
-    return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+function formatDate(date) {
+    const d = new Date(date);
+    return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 }
    
 async function searchLocations(query) {
@@ -43,65 +43,95 @@ async function searchLocations(query) {
     return data.results || [];
 }
    
-async function fetchWeather(lat, lon) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+async function fetchWeather(latitude, longitude) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
       `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,is_day` +
       `&hourly=temperature_2m,weather_code,is_day` +
       `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum` +
       `&wind_speed_unit=kmh&timezone=auto&forecast_days=5&forecast_hours=24`;
-    const res = await fetch(url);
-    return await res.json();
+    const result = await fetch(url);
+    return await result.json();
 }
 
-function renderWeather(data, locationName) {
-    const c = data.current;
-    const wInfo = getWeatherInfo(c.weather_code, c.is_day);
+function renderCurrentWeather(current, cityName, regionName, timezone) {
+    const weatherInfo = getWeatherInfo(current.weather_code, current.is_day);
    
-    document.getElementById('locationName').textContent = locationName;
+    document.getElementById('city').textContent = cityName;
+    document.getElementById('region').textContent = regionName;
     const now = new Date();
-    document.getElementById('locationDate').textContent = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
-    document.getElementById('weatherIcon').textContent = wInfo.icon;
-    document.getElementById('currTemp').textContent = Math.round(c.temperature_2m) + '°';
-    document.getElementById('conditionText').textContent = wInfo.label;
+    const dateStr = now.toLocaleDateString('en-US', {
+        timeZone: timezone,
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    });
+    document.getElementById('locationDate').textContent = dateStr;
+    document.getElementById('weatherIcon').textContent = weatherInfo.icon;
+    document.getElementById('currTemp').innerHTML = `${Math.round(current.temperature_2m)}<span class="unit">°C</span>`;
+    document.getElementById('conditionText').textContent = weatherInfo.label;
    
-    document.getElementById('statPrecip').textContent = c.precipitation + ' mm';
-    document.getElementById('statHumid').textContent = c.relative_humidity_2m + '%';
-    document.getElementById('statWind').textContent = Math.round(c.wind_speed_10m) + ' km/h';
-   
+    document.getElementById('statPrecip').textContent = current.precipitation + ' mm';
+    document.getElementById('statHumid').textContent = current.relative_humidity_2m + '%';
+    document.getElementById('statWind').textContent = Math.round(current.wind_speed_10m) + ' km/h';
+}
+
+function renderHourlyForecast(hourly, timezone) {
     const hourlyDiv = document.getElementById('hourlyScroll');
     hourlyDiv.innerHTML = '';
-    const times = data.hourly.time;
-    const hourTemps = data.hourly.temperature_2m;
-    const hourCodes = data.hourly.weather_code;
-    const hourIsDay = data.hourly.is_day;
+
+    const {
+        time: times, 
+        temperature_2m: hourTemps,
+        weather_code: hourCodes,
+        is_day: hourIsDay
+    } = hourly;
+
+    const now = new Date();
+    const currentTime = now.toLocaleString('sv-SE', { timeZone: timezone });
+    const currentHour = currentTime.slice(0, 13).replace(' ', 'T');
+
+    let startIndex = times.findIndex(t => t.startsWith(currentHour));
+    if (startIndex < 0) startIndex = 0;
    
-    const nowStr = now.toISOString().slice(0,13);
-    let startIdx = times.findIndex(t => t.startsWith(nowStr));
-    if (startIdx < 0) startIdx = 0;
-   
-    for (let i = startIdx; i < Math.min(startIdx + 12, times.length); i++) {
-      const t = new Date(times[i]);
-      const hh = t.getHours();
-      const label = i === startIdx ? 'Now' : (hh === 0 ? '12 AM' : hh < 12 ? hh + ' AM' : hh === 12 ? '12 PM' : (hh-12) + ' PM');
-      const wi = getWeatherInfo(hourCodes[i], hourIsDay[i]);
+    for (let i = startIndex; i < Math.min(startIndex + 12, times.length); i++) {
+      const hh = parseInt(times[i].slice(11, 13), 10);
+
+      let label;
+       if (hh === 0) {
+        label = '12 AM';
+      } else if (hh < 12) {
+        label = hh + ' AM';
+      } else if (hh === 12) {
+        label = '12 PM';
+      } else {
+        label = (hh - 12) + ' PM';
+      }
+
+      const weatherIcon = getWeatherInfo(hourCodes[i], hourIsDay[i]);
       const card = document.createElement('div');
-      card.className = 'hour-card' + (i === startIdx ? ' active' : '');
-      card.innerHTML = `<div class="hour-time">${label}</div><div class="hour-icon">${wi.icon}</div><div class="hour-temp">${Math.round(hourTemps[i])}°</div>`;
+      card.className = 'hour-card' + (i === startIndex ? ' active' : '');
+      card.innerHTML = `<div class="hour-time">${label}</div>
+                        <div class="hour-icon">${weatherIcon.icon}</div>
+                        <div class="hour-temp">${Math.round(hourTemps[i])}°C</div>`;
       hourlyDiv.appendChild(card);
     }
-   
+}
+
+function renderDailyForecast(daily) {
     const fDiv = document.getElementById('forecastRows');
     fDiv.innerHTML = '';
-    const daily = data.daily;
+
     for (let i = 0; i < 5; i++) {
       const d = new Date(daily.time[i]);
       const dayLabel = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAYS[d.getDay()];
-      const wi = getWeatherInfo(daily.weather_code[i]);
+      const weatherIcon = getWeatherInfo(daily.weather_code[i]);
       const row = document.createElement('div');
+
       row.className = 'forecast-row';
       row.innerHTML = `
         <div class="forecast-day">${dayLabel}</div>
-        <div class="forecast-icon">${wi.icon}</div>
+        <div class="forecast-icon">${weatherIcon.icon}</div>
         <div class="forecast-range">
           <span class="range-low">${Math.round(daily.temperature_2m_min[i])}°</span>
           <div class="range-bar"></div>
@@ -109,6 +139,28 @@ function renderWeather(data, locationName) {
         </div>`;
       fDiv.appendChild(row);
     }
+}
+
+function renderStatLabels() {
+    const stats = [
+        { selector: '#statPrecip', icon: '🌧️', label: 'Precipitation' },
+        { selector: '#statHumid',  icon: '💧',  label: 'Humidity' },
+        { selector: '#statWind',   icon: '💨',  label: 'Wind' },
+    ];
+    stats.forEach(({selector, icon, label}) => {
+        const valueEl = document.querySelector(selector);
+        if (!valueEl) return;
+        const stat = valueEl.closest('.stat');
+        stat.querySelector('.icon').textContent = icon;
+        stat.querySelector('.label').textContent = label;
+    });
+}
+
+function render(data, cityName, regionName) {
+    renderCurrentWeather(data.current, cityName, regionName, data.timezone);
+    renderStatLabels();
+    renderHourlyForecast(data.hourly, data.timezone);
+    renderDailyForecast(data.daily);
 }
 
 let debounceTimer;
@@ -128,15 +180,17 @@ function setupSearch(inputId, btnId, suggestionsId, errorId, loadingId) {
       sugDiv.classList.remove('show');
       errDiv.classList.remove('show');
       if (q.length < 2) return;
+
       debounceTimer = setTimeout(async () => {
         results = await searchLocations(q);
         if (!results.length) return;
         sugDiv.innerHTML = '';
-        results.forEach((r, idx) => {
+        results.forEach((r) => {
           const item = document.createElement('div');
           item.className = 'suggestion-item';
           const country = [r.admin1, r.country].filter(Boolean).join(', ');
-          item.innerHTML = `<span class="suggestion-city">${r.name}</span><span class="suggestion-country">${country}</span>`;
+          item.innerHTML = `<span class="suggestion-city">${r.name}</span>
+                            <span class="suggestion-country">${country}</span>`;
           item.addEventListener('mousedown', (e) => {
             e.preventDefault();
             selectLocation(r, input, sugDiv, errDiv, loadDiv);
@@ -144,7 +198,7 @@ function setupSearch(inputId, btnId, suggestionsId, errorId, loadingId) {
           sugDiv.appendChild(item);
         });
         sugDiv.classList.add('show');
-      }, 300);
+      }, 0);
     });
    
     btn.addEventListener('click', () => {
@@ -194,18 +248,19 @@ async function selectLocation(location, input, sugDiv, errDiv, loadDiv) {
     loadDiv.classList.add('show');
     document.getElementById('weather').classList.remove('show');
    
-    const displayName = [location.name, location.admin1, location.country].filter(Boolean).join(', ');
+    const cityName = location.name;
+    const regionName = [location.admin1, location.country].filter(Boolean).join(', ');
     input.value = location.name;
    
     try {
       const data = await fetchWeather(location.latitude, location.longitude);
-      renderWeather(data, displayName);
+      render(data, cityName, regionName);
    
       document.getElementById('searchScreen').style.display = 'none';
       document.getElementById('searchSection').style.display = 'block';
       document.getElementById('mainScreen').classList.add('show');
       
-      document.getElementById('searchInput2').placeholder = `Search another city…`;
+      document.getElementById('locationInput2').placeholder = `Search another city…`;
     } catch(e) {
       errDiv.textContent = 'Failed to fetch weather data. Please try again.';
       errDiv.classList.add('show');

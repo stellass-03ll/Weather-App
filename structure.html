@@ -11,7 +11,7 @@
             <!--Initial screen-->
             <div class="search-screen" id="searchScreen">
                 <div class="title">Weather App</div>
-                <div class="subtitle">Enter location to get started</div>
+                <div class="subtitle">- Enter location to get started -</div>
                 <div class="search-wrap">
                     <input class="search-input" id="locationInput1" type="text" placeholder="Enter city or country">
                     <button class="search-button" id="searchButton1">Search</button>
@@ -40,10 +40,12 @@
                     </div>
                 </div>
                 <div class="weather" id="weather">
+                    <!--main card-->
                     <div class="main-card">
                         <div class="top">
                             <div class="location">
-                                <div class="location-name" id="locationName"></div>
+                                <div class="location-city" id="city"></div>
+                                <div class="location-region" id="region"></div>
                                 <div class="location-date" id="locationDate"></div>
                             </div>
                             <div class="weather-icon-wrap">
@@ -55,6 +57,7 @@
                             <div class="condition-text" id="conditionText"></div>
                         </div>
                     </div>
+                    <!--hourly forecast-->
                     <div class="hourly-forecast">
                         <div class="hourly-label">Hourly Forecast</div>
                         <div class="hourly-scroll" id="hourlyScroll"></div>
@@ -63,19 +66,20 @@
                         <div class="stat">
                             <div class="icon"></div>
                             <div class="label"></div>
-                            <div class="value" id="statPrecip"></div>
+                            <div class="value" id="statPrecip">Precipitation</div>
                         </div>
                         <div class="stat">
                             <div class="icon"></div>
                             <div class="label"></div>
-                            <div class="value" id="statHumid"></div>
+                            <div class="value" id="statHumid">Humidity</div>
                         </div>
                         <div class="stat">
                             <div class="icon"></div>
                             <div class="label"></div>
-                            <div class="value" id="statWind"></div>
+                            <div class="value" id="statWind">Wind</div>
                         </div>
                     </div>
+                    <!--5-Days forecast-->
                     <div class="forecast">
                         <div class="forecast-label">5-Days Forecast</div>
                         <div id="forecastRows"></div>
